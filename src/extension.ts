@@ -13,10 +13,55 @@ export function activate(context: vscode.ExtensionContext) {
 	// The command has been defined in the package.json file
 	// Now provide the implementation of the command with registerCommand
 	// The commandId parameter must match the command field in package.json
-	const disposable = vscode.commands.registerCommand('supper-logger-rails.helloWorld', () => {
-		// The code you place here will be executed every time your command is executed
-		// Display a message box to the user
-		vscode.window.showInformationMessage('Hello World from supper-logger-rails!');
+	const disposable = vscode.commands.registerCommand('supper-logger-rails.insertLogg', () => {
+		 const editor = vscode.window.activeTextEditor;
+    if (!editor) {return;}
+
+    const doc = editor.document;
+    const selection = editor.selection;
+    let selectedText = doc.getText(selection);
+		if (!selectedText) {
+			const wordRange = doc.getWordRangeAtPosition(selection.active);
+			selectedText = wordRange ? doc.getText(wordRange) : '';
+		}
+
+    // Detect file type
+    const isRuby = doc.languageId === 'ruby';
+    const isErb = doc.languageId === 'erb'; // VS Code uses 'erb' for ERB files
+
+    if (!isRuby && !isErb) {
+      vscode.window.showInformationMessage('This command only works in Ruby or ERB files');
+      return;
+    }
+
+    let logLine: string;
+
+    if (isErb) {
+      // ERB file
+      const lineText = doc.lineAt(selection.start.line).text;
+      const cursorPos = selection.start.character;
+
+      // Check if cursor is inside <% ... %>
+      const afterCursor = lineText.slice(cursorPos);
+
+      const insideRuby = afterCursor.includes('%>');
+
+      if (insideRuby) {
+        logLine = `<% Rails.logger.debug{"${selectedText} -> #{${selectedText || '""'}.inspect}"} %>`;
+      }
+    }
+
+		logLine ||= `Rails.logger.debug{"${selectedText} -> #{${selectedText || '""'}.inspect}"}`;
+
+    editor.edit(editBuilder => {
+      const position = selection.end;
+			const isLastLine = position.line === doc.lineCount - 1;
+			if (isLastLine && doc.lineAt(position.line).text.length !== 0) {
+				editBuilder.insert(new vscode.Position(position.line, doc.lineAt(position.line).text.length), '\n');
+			}
+      editBuilder.insert(new vscode.Position(position.line + 1, 0), logLine + '\n');
+    });
+		
 	});
 
 	context.subscriptions.push(disposable);

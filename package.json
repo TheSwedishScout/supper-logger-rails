@@ -1,21 +1,42 @@
 {
   "name": "supper-logger-rails",
-  "displayName": "supper-logger-rails",
+  "displayName": "Supper Logger Rails",
   "description": "Fast logging in Ruby on rails projects",
   "version": "0.0.1",
   "engines": {
     "vscode": "^1.104.0"
   },
   "categories": [
-    "Other"
+    "Debuggers",
+    "Programming Languages"
   ],
-  "activationEvents": [],
+  "keywords": [
+    "logger.debug",
+    "insert log",
+    "rails",
+    "ruby",
+    "erb",
+    "productivity"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onLanguage:ruby",
+    "onLanguage:erb",
+    "onLanguage:rjs"
+  ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
       {
-        "command": "supper-logger-rails.helloWorld",
-        "title": "Hello World"
+        "command": "supper-logger-rails.insertLogg",
+        "title": "Insert Rails logger"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "supper-logger-rails.insertLogg",
+        "key": "ctrl+alt+l",
+        "when": "editorLangId == ruby || editorLangId == erb || editorLangId == rjs"
       }
     ]
   },
