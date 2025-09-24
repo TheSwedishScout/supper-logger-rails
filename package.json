@@ -6,6 +6,7 @@
   "engines": {
     "vscode": "^1.104.0"
   },
+  "publisher": "mtimje",
   "repository": "https://github.com/TheSwedishScout/supper-logger-rails",
   "categories": [
     "Debuggers",
